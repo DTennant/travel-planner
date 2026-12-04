@@ -186,7 +186,7 @@ function renderStatic() {
     ['GTV 已过', fmt(daysIn) + ' 天', `3 年路径共 ${fmt(totalDays)} 天`],
     ['距 ILR（3 年）', '约 ' + months + ' 个月', `≈ ${weeks} 周`],
     ['收入条件', '2 / 3', '2025/26、2026/27 已达标'],
-    ['UK 离境累计', '~213 天', '截至 2026-11；3 年路径只看 GTV 后的约 50 天'],
+    ['UK 离境累计', '~220 天', '含 2026-12 悉尼；3 年路径只看 GTV 后的约 57 天'],
   ].map(([k,v,s]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
 
   document.getElementById('yrs').innerHTML = TAX_YEARS.map(t =>
