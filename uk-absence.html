@@ -159,7 +159,7 @@ const DEFAULT = {
     { out:"2026-06-01", back:"2026-06-12", label:"上海", planned:false },
     { out:"2026-07-18", back:"2026-07-26", label:"上海", planned:false },
     { out:"2026-10-24", back:"2026-10-28", label:"Palma", planned:false },
-    { out:"2026-12-05", back:"2026-12-13", label:"悉尼", planned:true },
+    { out:"2026-12-05", back:"2026-12-13", label:"悉尼", planned:false },
   ]
 };
 const KEY = "uk-absence-v1";
@@ -170,8 +170,12 @@ function load() {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s && s.trips) {
       // merge in any default trips missing from saved data (so new trips added to the page show up)
-      for (const t of DEFAULT.trips)
-        if (!s.trips.some(x => x.out === t.out && x.back === t.back)) s.trips.push({...t});
+      for (const t of DEFAULT.trips) {
+        const m = s.trips.find(x => x.out === t.out && x.back === t.back);
+        if (!m) s.trips.push({...t});
+        else if (m.planned && !t.planned) m.planned = false; // trip has since happened
+      }
+      if (!s.today || s.today < DEFAULT.today) s.today = DEFAULT.today;
       return s;
     }
   } catch(e) {}
