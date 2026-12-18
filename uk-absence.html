@@ -55,6 +55,46 @@
   .checks div { margin:4px 0; }
   details summary { cursor:pointer; font-weight:600; }
   textarea { width:100%; min-height:120px; font-family:ui-monospace,monospace; font-size:12px; }
+  html, body { overflow-x:hidden; }
+  input, button { max-width:100%; }
+  @media (max-width: 680px) {
+    header { padding:14px 16px; }
+    header h1 { font-size:17px; }
+    main { padding:12px 10px 40px; gap:12px; }
+    .card { padding:12px; border-radius:10px; }
+    .row { gap:10px; }
+    .row label { flex:1 1 140px; }
+    .row label input { width:100%; }
+    input, select, button { font-size:16px; } /* stop iOS zoom */
+    input[type=text] { min-width:0; }
+    .stats { grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; }
+    .stat { padding:10px; }
+    .stat .v { font-size:20px; }
+    /* trips table → cards */
+    #tripsTable, #tripsTable tbody { display:block; }
+    #tripsTable thead { display:none; }
+    #tripsTable tr { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:6px 10px; padding:10px 0; border-bottom:1px solid var(--line); }
+    #tripsTable td { border:none; padding:0; display:flex; flex-direction:column; gap:2px; min-width:0; }
+    #tripsTable td::before { content:attr(data-l); font-size:11px; color:var(--muted); }
+    #tripsTable td { grid-column:span 3; }
+    #tripsTable td.lbl { grid-column:1 / -1; }
+    #tripsTable td.chk, #tripsTable td.num, #tripsTable td.del { grid-column:span 2; align-self:center; }
+    #tripsTable td.chk { flex-direction:row; align-items:center; gap:6px; font-size:13px; }
+    #tripsTable td.chk input { width:auto; }
+    #tripsTable td.num { flex-direction:row; align-items:center; gap:4px; font-weight:600; }
+    #tripsTable td.num::after { content:" 天"; font-weight:400; font-size:12px; color:var(--muted); }
+    #tripsTable tr.total td.num::after { content:none; }
+    #tripsTable td.del button { width:100%; padding:4px 8px; font-size:14px; }
+    #tripsTable tr.total { display:flex; justify-content:space-between; }
+    #tripsTable tr.total td::before { content:none; }
+    #tripsTable tr.planned { background:#fffbeb; }
+    #tripsTable tr.planned td { background:transparent; }
+    .cal .mrow { grid-template-columns:48px repeat(31, 1fr); gap:1px; }
+    .cal .d { height:11px; border-radius:1px; }
+    .cal { font-size:10px; }
+    .tl-year { grid-template-columns:38px 1fr 48px; gap:6px; }
+    .rules { padding-left:18px; }
+  }
 </style>
 </head>
 <body>
@@ -84,7 +124,7 @@
 
 <section class="card">
   <h2>✈️ 出行记录</h2>
-  <table>
+  <table id="tripsTable">
     <thead><tr><th style="width:150px">离开英国</th><th style="width:150px">回到英国</th><th>行程</th><th style="width:70px">计划?</th><th style="width:70px" class="num">整天</th><th style="width:60px"></th></tr></thead>
     <tbody id="trips"></tbody>
   </table>
@@ -247,16 +287,17 @@ function render() {
     const t = S.trips[i], days = tripDays(t); total += days;
     const tr = document.createElement("tr");
     if (t.planned) tr.className = "planned";
-    tr.innerHTML = `<td><input type="date" value="${t.out||""}" data-i="${i}" data-f="out"></td>
-      <td><input type="date" value="${t.back||""}" data-i="${i}" data-f="back"></td>
-      <td><input type="text" value="${(t.label||"").replace(/"/g,"&quot;")}" data-i="${i}" data-f="label"></td>
-      <td><input type="checkbox" ${t.planned?"checked":""} data-i="${i}" data-f="planned"></td>
-      <td class="num">${days}</td>
-      <td><button class="danger" data-del="${i}">删除</button></td>`;
+    tr.innerHTML = `<td data-l="离开英国"><input type="date" value="${t.out||""}" data-i="${i}" data-f="out"></td>
+      <td data-l="回到英国"><input type="date" value="${t.back||""}" data-i="${i}" data-f="back"></td>
+      <td class="lbl" data-l="行程"><input type="text" value="${(t.label||"").replace(/"/g,"&quot;")}" data-i="${i}" data-f="label"></td>
+      <td class="chk" data-l="计划?"><input type="checkbox" ${t.planned?"checked":""} data-i="${i}" data-f="planned"></td>
+      <td class="num" data-l="整天">${days}</td>
+      <td class="del"><button class="danger" data-del="${i}">删除</button></td>`;
     tb.appendChild(tr);
   }
   const trT = document.createElement("tr");
-  trT.innerHTML = `<td colspan="4" style="text-align:right;font-weight:600">合计</td><td class="num" style="font-weight:700">${total}</td><td></td>`;
+  trT.className = "total";
+  trT.innerHTML = `<td colspan="4" style="text-align:right;font-weight:600">合计</td><td class="num" style="font-weight:700">${total} 天</td><td class="del" style="display:none"></td>`;
   tb.appendChild(trT);
 
   // stats for appDate
